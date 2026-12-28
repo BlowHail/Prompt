@@ -1,0 +1,11 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# System files and Blender backups
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.blend[0-9]*
+*.blend@
