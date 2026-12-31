@@ -1,6 +1,6 @@
 # Blender 游戏资产分级规范
 
-**V1.3 · 资源预算与资产选型**　｜　配套文档 [Blender 游戏模型制作流程](Blender_游戏模型制作流程.md) · [Blender 三视图与参考图生成规范](Blender_三视图与参考图生成规范.md)
+**V1.4 · 资源预算与资产选型**　｜　配套文档 [Blender 游戏模型制作流程](Blender_游戏模型制作流程.md) · [Blender 三视图与参考图生成规范](Blender_三视图与参考图生成规范.md)
 
 本规范供美术人员和建模助手在制作前选定规格，在交付时核对预算。默认面向 **PC 端、第三人称、中高画质游戏**，同时兼容 **风格化 PBR（含立体厚涂/手办感 PBR）** 与 **二次元三渲二（NPR）** 两条着色路线（制作前须在规格表中明确选定）。下列数值是项目起始预算，实际规格由目标平台、镜头距离、同屏数量和性能测试决定。
 
@@ -78,6 +78,19 @@
 - **MON_A** 重点表现弱点、头部、武器和攻击动作。优先将同类甲片、鳞片和重复附肢归入共享材质。
 - **MON_B** 默认目标为 **10,000 个三角面、1–2 个材质槽**。局部发光优先用遮罩控制。透明、折射等效果确需单独着色且委托允许时，可增加一个特殊槽，合计最多 3 个。记录增加原因。
 - **MON_C** 同屏数量优先。复用模型、纹理和材质参数，简化隐藏结构及小型装饰，保持攻击方向和敌我辨识度。
+
+### 动画方式、骨架与同屏预算
+
+制作前先判定是骨骼蒙皮、静态物体运动还是 VAT（顶点动画贴图）/WPO。**对明确采用无骨群怪的高密度俯视战斗项目**，群怪运行时必须为 0 骨，使用静态网格与 ISM/HISM 或项目等效批处理；DCC 烘焙源可有临时骨架，最终运行时资产不可带骨。其他项目按实际需求另定。
+
+| 战斗类型 | 建议导入骨架预算（软上限，不要求填满） |
+|---|---:|
+| 无骨群怪 | 0（采用此方案时为硬规则） |
+| 普通怪 | 目标32，通常24–40 |
+| 精英怪 | 通常40–80 |
+| Boss | 通常80–120 |
+
+预算依据战斗用途、同屏数量、动画需求，不直接以 MON_A/S 的三角面级别推断骨架档位。已有动画合格且低于预算的资产不补骨、不因统一名字无效重做。新怪物优先选择同体型母骨架；每顶点最多4个正权重，刚性件优先单骨。LOD 优先去除不影响主链、攻击、接地的饰件骨并转移权重。分别统计导入总骨、实际有权重骨、各LOD活跃骨、每材质/Section 骨集合和实际 Draw Calls；每 Section 64骨为可行目标、75为保守兼容参考，具体限制按目标引擎/平台设置。超预算先评估动画价值和实际性能，批准例外后制作。
 
 ## 4. 场景 Environment
 
@@ -160,6 +173,8 @@ UV 复用区域 / 独立烘焙区域（角色注明脸部禁镜像）：
 高模细节 / 烘焙通道 / 法线方向 / 面部法线与表情方案：
 规划 LOD 数量 / 本次交付层级 / 各级预算：
 骨骼、换装、动画、碰撞体需求：
+动画方式 / 骨架家族与母版版本 / 导入骨目标与上限 / 每顶点及每分区骨预算：
+既有绑定/动画兼容性 / LOD减骨 / VAT实例状态及旧路径回退（如适用）：
 交付范围 / 文件格式 / 阶段验收（角色含 01A 脸部特写卡点）：
 例外、成本与待确认项：
 ```
@@ -169,5 +184,7 @@ UV 复用区域 / 独立烘焙区域（角色注明脸部禁镜像）：
 - [Babylon.js · Planning Mesh UVs](https://doc.babylonjs.com/preparingArtForBabylon/planningMeshUVs/) 说明局部纹素密度、镜像复用、独立材质与光照烘焙的取舍。
 - [Adobe · The Material panel](https://helpx.adobe.com/substance-3d-modeler/desktop/interface/the-top-bar/material-panel.html) 说明材质划分与 Substance 3D Painter 贴图集的关系。
 - [Epic Games · 实时渲染优化指南](https://dev.epicgames.com/documentation/en-us/unreal-engine/guidelines-for-optimizing-rendering-for-realtime-in-unreal-engine) 说明网格和材质分区对绘制调用的影响。
+
+- [Epic Games · Skeletons](https://dev.epicgames.com/documentation/unreal-engine/skeletons-in-unreal-engine) 与 [Skeletal Mesh Rendering Paths](https://dev.epicgames.com/documentation/en-us/unreal-engine/skeletal-mesh-rendering-paths-in-unreal-engine) 说明骨架共享、材质分区骨集合、索引与平台限制。
 
 以上资料用于说明方法。分级阈值、面数、材质槽上限与纹素倍率均采用本文的项目建议值。
